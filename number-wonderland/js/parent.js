@@ -8,8 +8,10 @@
   document.getElementById('homeIcon').innerHTML = NW.icon('home');
   document.getElementById('shieldIcon').innerHTML = NW.icon('shield');
 
-  /* ---------- 门锁：两位数以内加减法 ---------- */
-  var gate = { a: 0, b: 0, op: '+', answer: 0 };
+  /* ---------- 门锁：两位数以内加减法，5 选 1，输错 3 次锁 5 分钟 ---------- */
+  var gate = { a: 0, b: 0, op: '+', answer: 0, wrong: 0 };
+  var LOCK_KEY = 'nw.parentlock.v1';
+  var LOCK_MS = 5 * 60 * 1000;
 
   function newGate() {
     if (Math.random() < 0.5) {
@@ -25,40 +27,110 @@
     }
   }
 
+  function lockInfo() {
+    try {
+      var raw = localStorage.getItem(LOCK_KEY);
+      if (!raw) return { locked: false, remaining: 0 };
+      var d = JSON.parse(raw);
+      var remain = (d.lockedUntil || 0) - Date.now();
+      return { locked: remain > 0, remaining: remain };
+    } catch (e) { return { locked: false, remaining: 0 }; }
+  }
+
+  function setLock() {
+    try { localStorage.setItem(LOCK_KEY, JSON.stringify({ lockedUntil: Date.now() + LOCK_MS })); } catch (e) {}
+  }
+
+  /* 生成 5 个答案选项（含 1 个正确答案） */
+  function makeChoices() {
+    var set = {};
+    set[gate.answer] = true;
+    while (Object.keys(set).length < 5) {
+      var delta = 1 + Math.floor(Math.random() * 12);
+      var v = Math.random() < 0.5 ? gate.answer - delta : gate.answer + delta;
+      if (v < 0) v = gate.answer + delta;
+      set[v] = true;
+    }
+    var arr = Object.keys(set).map(Number);
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
   function renderGate() {
+    var lock = lockInfo();
+    if (lock.locked) { renderLocked(lock.remaining); return; }
+
     newGate();
+    gate.wrong = 0;
+    var choices = makeChoices();
+    var choicesHtml = choices.map(function (v) {
+      return '<button type="button" class="gate-choice" data-val="' + v + '">' + v + '</button>';
+    }).join('');
+
     root.innerHTML =
       '<div class="gate-card card" style="padding:var(--g-xl);">' +
         '<p class="t-title-lg" style="margin-bottom:4px;">家长门锁</p>' +
-        '<p class="t-body-md muted-text" style="margin-bottom:var(--g-lg);">请算出下面这题，答案对了才能进入</p>' +
+        '<p class="t-body-md muted-text" style="margin-bottom:var(--g-lg);">请选出正确答案（答错 3 次将锁定 5 分钟）</p>' +
         '<div class="gate-equation">' + gate.a + ' ' + gate.op + ' ' + gate.b + ' = ?</div>' +
-        '<div style="margin:var(--g-lg) 0; display:flex; flex-direction:column; align-items:center; gap:var(--g-md);">' +
-          '<input id="gateInput" class="gate-input" type="number" inputmode="numeric" placeholder="?">' +
-          '<button id="gateSubmit" class="btn btn-primary btn-lg">确认进入</button>' +
-          '<p id="gateHint" class="t-body-md muted-text" hidden>再想一想哦，加油～</p>' +
-        '</div>' +
+        '<div class="gate-choices">' + choicesHtml + '</div>' +
+        '<p id="gateHint" class="t-body-md muted-text" style="min-height:24px; margin:var(--g-md) 0;"></p>' +
         '<a href="index.html" class="btn btn-surface-ghost btn-md">返回首页</a>' +
       '</div>';
 
-    var input = document.getElementById('gateInput');
-    var submit = document.getElementById('gateSubmit');
     var hint = document.getElementById('gateHint');
+    document.querySelectorAll('.gate-choice').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var val = parseInt(btn.getAttribute('data-val'), 10);
+        if (val === gate.answer) {
+          try { localStorage.removeItem(LOCK_KEY); } catch (e) {}
+          renderPanel();
+        } else {
+          gate.wrong++;
+          btn.classList.add('wrong');
+          if (gate.wrong >= 3) {
+            setLock();
+            renderLocked(LOCK_MS);
+          } else {
+            hint.textContent = '再想一想哦（还剩 ' + (3 - gate.wrong) + ' 次机会）';
+            var card = document.querySelector('.gate-card');
+            card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+            setTimeout(function () { btn.classList.remove('wrong'); }, 700);
+          }
+        }
+      });
+    });
+  }
 
-    function check() {
-      var val = parseInt(input.value, 10);
-      if (val === gate.answer) {
-        renderPanel();
-      } else {
-        hint.hidden = false;
-        var card = document.querySelector('.gate-card');
-        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-        input.value = '';
-        input.focus();
+  var lockTimer = null;
+  function renderLocked(remaining) {
+    if (lockTimer) { clearInterval(lockTimer); lockTimer = null; }
+    root.innerHTML =
+      '<div class="gate-card card" style="padding:var(--g-xl);">' +
+        '<p class="t-title-lg" style="margin-bottom:4px;">家长门锁</p>' +
+        '<p class="t-body-md" style="margin-bottom:var(--g-lg);">尝试次数过多，已锁定，请稍后再试</p>' +
+        '<div id="lockCountdown" class="t-mono" style="font-size:34px; color:var(--primary); margin-bottom:var(--g-lg);"></div>' +
+        '<a href="index.html" class="btn btn-surface-ghost btn-md">返回首页</a>' +
+      '</div>';
+
+    var el = document.getElementById('lockCountdown');
+    var endAt = Date.now() + remaining;
+    function tick() {
+      var ms = endAt - Date.now();
+      if (ms <= 0) {
+        clearInterval(lockTimer); lockTimer = null;
+        renderGate();
+        return;
       }
+      var sec = Math.ceil(ms / 1000);
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      el.textContent = m + ' 分 ' + String(s).padStart(2, '0') + ' 秒后解锁';
     }
-    submit.addEventListener('click', check);
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
-    input.focus();
+    tick();
+    lockTimer = setInterval(tick, 1000);
   }
 
   /* ---------- 学习报告 ---------- */
