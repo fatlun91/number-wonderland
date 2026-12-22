@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关卡地图 · 数字小乐园</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-orange': '#FF9F43',
+        'brand-sky': '#54C6EB',
+        'brand-green': '#7ED957',
+        'brand-yellow': '#FFD166',
+        'brand-brown': '#5B4A3F',
+        'cream-bg': '#FFF6E9',
+        'sky-bg': '#EAF6FF',
+        'primary': '#FF9F43',
+        'on-primary': '#2E1500',
+        'primary-container': '#FFEEE2',
+        'on-primary-container': '#4C2700',
+        'secondary': '#54C6EB',
+        'on-secondary': '#001F28',
+        'secondary-container': '#DDF4FF',
+        'on-secondary-container': '#003544',
+        'tertiary': '#7ED957',
+        'on-tertiary': '#062100',
+        'tertiary-container': '#CDFFB1',
+        'on-tertiary-container': '#0F3900',
+        'warning': '#FFD166',
+        'on-warning': '#251A00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'surface': '#FFF6E9',
+        'on-surface': '#5B4A3F',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FFFBFF',
+        'surface-container': '#FFEDE4',
+        'surface-container-high': '#F7DECF',
+        'on-surface-variant': '#6D5B4F',
+        'outline': '#5B4A3F',
+        'outline-variant': '#DAC2B4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+        'touch-min': '64px',
+        'touch-target': '88px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Capriola"', 'sans-serif'],
+        'body': ['"Capriola"', 'sans-serif'],
+        'label': ['"Capriola"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['112px', { lineHeight: '120px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['64px', { lineHeight: '72px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['42px', { lineHeight: '50px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['20px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press-bounce': '120ms',
+        'surface-enter': '300ms',
+        'mascot-idle': '2400ms',
+      },
+      transitionDelay: {
+        'press-bounce': '0ms',
+        'surface-enter': '0ms',
+        'mascot-idle': '0ms',
+      },
+      transitionTimingFunction: {
+        'press-bounce': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'mascot-idle': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Capriola:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-gentle-bounce { animation: gentleBounce 2.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-sky-bg to-cream-bg text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] w-full flex flex-col justify-between p-page-margin gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- 顶部导航栏：返回 + 标题 + 声音开关 -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <!-- COMPONENT: button-icon -->
+        <a href="../home/Home.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="返回首页" class="w-touch-min h-touch-min rounded-full bg-surface-container-lowest text-on-surface border-4 border-outline shadow-md hover:bg-primary-container active:translate-y-1 transition-transform duration-press-bounce ease-press-bounce inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+        </a>
+        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">数字小岛地图</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="../activity-sort/ActivitySort.html" data-component-id="button-review" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-gutter-lg py-gutter-sm rounded-full bg-secondary text-on-secondary border-4 border-outline shadow-md hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">sort</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">排一排复习</span>
+        </a>
+
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-tertiary-container text-on-tertiary-container border-4 border-outline">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">flag</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">已学 2 / 10</span>
+        </div>
+
+        <button id="soundToggleBtn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="声音开关" class="w-touch-min h-touch-min rounded-full bg-surface-container-lowest text-on-surface border-4 border-outline shadow-md hover:bg-primary-container active:translate-y-1 transition-transform duration-press-bounce ease-press-bounce cursor-pointer inline-flex items-center justify-center">
+          <span id="soundIcon" class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">volume_up</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主体：1~10 数字小岛横向网格（两行五列，适配 1280x720 无滚动全览） -->
+    <main class="flex-1 flex flex-col justify-center max-w-6xl w-full mx-auto gap-gutter-xl">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-lg items-stretch">
+        <!-- 关卡 1：已完成 -->
+        <a href="../activity-recognize/ActivityRecognize.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="relative flex flex-col items-center justify-center gap-gutter-xs bg-tertiary-container text-on-tertiary-container border-4 border-outline rounded-xl p-gutter-lg shadow-md hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce h-full min-h-touch-target">
+          <span class="absolute -top-3 -right-2 inline-flex items-center justify-center w-gutter-xl h-gutter-xl rounded-full bg-tertiary text-on-tertiary border-2 border-outline">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check</span>
+          </span>
+          <span class="font-display text-display-lg text-on-tertiary-container" data-design-text-token="display-lg">1</span>
+          <span class="font-label text-label-sm text-on-tertiary-container" data-design-text-token="label-sm">苹果岛 · 可重玩</span>
+        </a>
+
+        <!-- 关卡 2：已完成 -->
+        <a href="../activity-recognize/ActivityRecognize.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="relative flex flex-col items-center justify-center gap-gutter-xs bg-tertiary-container text-on-tertiary-container border-4 border-outline rounded-xl p-gutter-lg shadow-md hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce h-full min-h-touch-target">
+          <span class="absolute -top-3 -right-2 inline-flex items-center justify-center w-gutter-xl h-gutter-xl rounded-full bg-tertiary text-on-tertiary border-2 border-outline">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check</span>
+          </span>
+          <span class="font-display text-display-lg text-on-tertiary-container" data-design-text-token="display-lg">2</span>
+          <span class="font-label text-label-sm text-on-tertiary-container" data-design-text-token="label-sm">鸭子岛 · 可重玩</span>
+        </a>
+
+        <!-- 关卡 3：当前待挑战 -->
+        <a href="../activity-recognize/ActivityRecognize.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="relative flex flex-col items-center justify-center gap-gutter-xs bg-primary text-on-primary border-4 border-outline rounded-xl p-gutter-lg shadow-lg hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce h-full min-h-touch-target">
+          <span class="animate-gentle-bounce absolute -top-3 -right-2 px-gutter-sm py-gutter-xs rounded-full bg-warning text-on-warning border-2 border-outline font-label text-label-sm" data-design-text-token="label-sm">
+            当前关卡
+          </span>
+          <span class="font-display text-display-lg text-on-primary" data-design-text-token="display-lg">3</span>
+          <span class="font-label text-label-sm text-on-primary" data-design-text-token="label-sm">森林岛 · 点这里</span>
+        </a>
+
+        <!-- 关卡 4~10：未解锁 -->
+        <button type="button" data-locked="4" class="locked-island relative flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface-variant border-4 border-outline-variant rounded-xl p-gutter-lg opacity-75 cursor-pointer hover:opacity-90 transition-opacity h-full min-h-touch-target">
+          <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+          <span class="font-display text-display-lg text-on-surface-variant" data-design-text-token="display-lg">4</span>
+        </button>
+
+        <button type="button" data-locked="5" class="locked-island relative flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface-variant border-4 border-outline-variant rounded-xl p-gutter-lg opacity-75 cursor-pointer hover:opacity-90 transition-opacity h-full min-h-touch-target">
+          <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+          <span class="font-display text-display-lg text-on-surface-variant" data-design-text-token="display-lg">5</span>
+        </button>
+
+        <button type="button" data-locked="6" class="locked-island relative flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface-variant border-4 border-outline-variant rounded-xl p-gutter-lg opacity-75 cursor-pointer hover:opacity-90 transition-opacity h-full min-h-touch-target">
+          <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+          <span class="font-display text-display-lg text-on-surface-variant" data-design-text-token="display-lg">6</span>
+        </button>
+
+        <button type="button" data-locked="7" class="locked-island relative flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface-variant border-4 border-outline-variant rounded-xl p-gutter-lg opacity-75 cursor-pointer hover:opacity-90 transition-opacity h-full min-h-touch-target">
+          <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+          <span class="font-display text-display-lg text-on-surface-variant" data-design-text-token="display-lg">7</span>
+        </button>
+
+        <button type="button" data-locked="8" class="locked-island relative flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface-variant border-4 border-outline-variant rounded-xl p-gutter-lg opacity-75 cursor-pointer hover:opacity-90 transition-opacity h-full min-h-touch-target">
+          <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+          <span class="font-display text-display-lg text-on-surface-variant" data-design-text-token="display-lg">8</span>
+        </button>
+
+        <button type="button" data-locked="9" class="locked-island relative flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface-variant border-4 border-outline-variant rounded-xl p-gutter-lg opacity-75 cursor-pointer hover:opacity-90 transition-opacity h-full min-h-touch-target">
+          <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+          <span class="font-display text-display-lg text-on-surface-variant" data-design-text-token="display-lg">9</span>
+        </button>
+
+        <button type="button" data-locked="10" class="locked-island relative flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface-variant border-4 border-outline-variant rounded-xl p-gutter-lg opacity-75 cursor-pointer hover:opacity-90 transition-opacity h-full min-h-touch-target">
+          <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+          <span class="font-display text-display-lg text-on-surface-variant" data-design-text-token="display-lg">10</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 底部：奇奇语音引导栏 -->
+    <footer class="flex items-center justify-center">
+      <button id="qiqiMascotBtn" type="button" aria-label="点击听奇奇说话" class="inline-flex items-center gap-gutter-md bg-surface-container-lowest border-4 border-outline rounded-full px-gutter-xl py-gutter-sm shadow-md hover:bg-primary-container active:translate-y-0.5 transition-transform cursor-pointer text-left">
+        <svg width="48" height="48" viewBox="0 0 120 120" fill="none" class="shrink-0" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="#FFEEE2" stroke="#5B4A3F" stroke-width="4"></circle>
+          <path d="M30 48L22 20L48 34Z" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"></path>
+          <path d="M90 48L98 20L72 34Z" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"></path>
+          <ellipse cx="60" cy="64" rx="34" ry="28" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4"></ellipse>
+          <path d="M28 68C28 82 42 92 60 92C78 92 92 82 92 68C82 67 74 73 60 73C46 73 38 67 28 68Z" fill="#FFF6E9"></path>
+          <circle cx="46" cy="60" r="5" fill="#5B4A3F"></circle>
+          <circle cx="74" cy="60" r="5" fill="#5B4A3F"></circle>
+          <ellipse cx="60" cy="70" rx="4.5" ry="3.5" fill="#5B4A3F"></ellipse>
+        </svg>
+        <p id="mapGuideText" class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">
+          奇奇说：“点一点亮亮的数字 3 森林岛，开始玩吧！”
+        </p>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var muted = false;
+      try { muted = window.localStorage.getItem('qiqi_muted') === '1'; } catch (e) {}
+
+      var guideEl = document.getElementById('mapGuideText');
+      var lockedBtns = document.querySelectorAll('.locked-island');
+      var mascotBtn = document.getElementById('qiqiMascotBtn');
+      var praises = [
+        '点一点亮亮的数字 3 森林岛，开始玩吧！',
+        '也可以点右上角的排一排复习，巩固 1 到 5 哦！',
+        '你已经学会数字 1 和 2 啦，继续加油！'
+      ];
+      var praiseIdx = 0;
+
+      function speakQiqi(text) {
+        if (muted) return;
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(String(text || '').replace(/奇奇说：|[“”]/g, ''));
+          utter.lang = 'zh-CN';
+          utter.rate = 0.88;
+          utter.pitch = 1.15;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      if (mascotBtn && guideEl) {
+        mascotBtn.addEventListener('click', function () {
+          var msg = praises[praiseIdx % praises.length];
+          praiseIdx += 1;
+          guideEl.textContent = '奇奇说：“' + msg + '”';
+          speakQiqi(msg);
+        });
+      }
+
+      lockedBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var num = btn.getAttribute('data-locked');
+          var msg = '数字 ' + num + ' 还没解锁哦，先完成前面的关卡吧！';
+          if (guideEl) {
+            guideEl.textContent = '奇奇说：“' + msg + '”';
+          }
+          speakQiqi(msg);
+        });
+      });
+
+      var soundBtn = document.getElementById('soundToggleBtn');
+      var soundIcon = document.getElementById('soundIcon');
+      if (soundIcon) {
+        soundIcon.textContent = muted ? 'volume_off' : 'volume_up';
+      }
+      if (soundBtn && soundIcon) {
+        soundBtn.addEventListener('click', function () {
+          muted = !muted;
+          try { window.localStorage.setItem('qiqi_muted', muted ? '1' : '0'); } catch (e) {}
+          soundIcon.textContent = muted ? 'volume_off' : 'volume_up';
+          if (muted) {
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+          } else if (guideEl) {
+            speakQiqi(guideEl.textContent);
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

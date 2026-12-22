@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>玩法 C · 数量匹配（配一配）</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-orange': '#FF9F43',
+        'brand-sky': '#54C6EB',
+        'brand-green': '#7ED957',
+        'brand-yellow': '#FFD166',
+        'brand-brown': '#5B4A3F',
+        'cream-bg': '#FFF6E9',
+        'sky-bg': '#EAF6FF',
+        'primary': '#FF9F43',
+        'on-primary': '#2E1500',
+        'primary-container': '#FFEEE2',
+        'on-primary-container': '#4C2700',
+        'secondary': '#54C6EB',
+        'on-secondary': '#001F28',
+        'secondary-container': '#DDF4FF',
+        'on-secondary-container': '#003544',
+        'tertiary': '#7ED957',
+        'on-tertiary': '#062100',
+        'tertiary-container': '#CDFFB1',
+        'on-tertiary-container': '#0F3900',
+        'warning': '#FFD166',
+        'on-warning': '#251A00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'surface': '#FFF6E9',
+        'on-surface': '#5B4A3F',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FFFBFF',
+        'surface-container': '#FFEDE4',
+        'surface-container-high': '#F7DECF',
+        'on-surface-variant': '#6D5B4F',
+        'outline': '#5B4A3F',
+        'outline-variant': '#DAC2B4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+        'touch-min': '64px',
+        'touch-target': '88px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Capriola"', 'sans-serif'],
+        'body': ['"Capriola"', 'sans-serif'],
+        'label': ['"Capriola"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['112px', { lineHeight: '120px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['64px', { lineHeight: '72px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['42px', { lineHeight: '50px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['20px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press-bounce': '120ms',
+        'surface-enter': '300ms',
+        'mascot-idle': '2400ms',
+      },
+      transitionDelay: {
+        'press-bounce': '0ms',
+        'surface-enter': '0ms',
+        'mascot-idle': '0ms',
+      },
+      transitionTimingFunction: {
+        'press-bounce': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'mascot-idle': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Capriola:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-cream-bg to-sky-bg text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] w-full flex flex-col justify-between p-page-margin gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- 顶部栏 -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <a href="../level-map/LevelMap.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="返回关卡地图" class="w-touch-min h-touch-min rounded-full bg-surface-container-lowest text-on-surface border-4 border-outline shadow-md hover:bg-primary-container active:translate-y-1 transition-transform duration-press-bounce inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <div class="inline-flex items-center gap-gutter-md bg-surface-container-lowest border-4 border-outline rounded-full px-gutter-xl py-gutter-sm shadow-sm">
+        <a href="../activity-recognize/ActivityRecognize.html" class="px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm" data-design-text-token="label-sm">1 认一认</a>
+        <span class="w-gutter-md h-1 bg-outline-variant rounded-full"></span>
+        <a href="../activity-count/ActivityCount.html" class="px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm" data-design-text-token="label-sm">2 数一数</a>
+        <span class="w-gutter-md h-1 bg-outline-variant rounded-full"></span>
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary border-2 border-outline font-label text-label-sm" data-design-text-token="label-sm">3 配一配</span>
+      </div>
+
+      <button id="soundToggleBtn" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="重听语音" class="w-touch-min h-touch-min rounded-full bg-secondary text-on-secondary border-4 border-outline shadow-md hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce cursor-pointer inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">volume_up</span>
+      </button>
+    </header>
+
+    <!-- 主舞台：左侧可拖拽数字卡片 3 + 右侧 3 组气球目标区 -->
+    <main class="flex-1 flex flex-col items-center justify-center gap-gutter-xl max-w-6xl w-full mx-auto">
+      <button id="qiqiMascotBtn" type="button" aria-label="点击听奇奇说话" class="flex items-center gap-gutter-md bg-surface-container-lowest border-4 border-outline rounded-xl px-gutter-lg py-gutter-sm shadow-md hover:bg-primary-container active:translate-y-0.5 transition-transform cursor-pointer text-left max-w-2xl">
+        <svg width="76" height="76" viewBox="0 0 120 120" fill="none" class="shrink-0" aria-hidden="true">
+          <path d="M30 48L22 20L48 34Z" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"></path>
+          <path d="M90 48L98 20L72 34Z" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"></path>
+          <ellipse cx="60" cy="64" rx="34" ry="28" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4"></ellipse>
+          <path d="M28 68C28 82 42 92 60 92C78 92 92 82 92 68C82 67 74 73 60 73C46 73 38 67 28 68Z" fill="#FFF6E9"></path>
+          <circle cx="46" cy="60" r="5" fill="#5B4A3F"></circle>
+          <circle cx="74" cy="60" r="5" fill="#5B4A3F"></circle>
+          <ellipse cx="60" cy="70" rx="4.5" ry="3.5" fill="#5B4A3F"></ellipse>
+        </svg>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">奇奇小老师 · 点我听鼓励</span>
+          <p id="matchGuideText" class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+            “把数字 3 拖到（或点选）有 3 个气球的地方吧！”
+          </p>
+        </div>
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center w-full">
+        <!-- 左侧：待拖拽数字卡片 -->
+        <div class="lg:col-span-4 flex flex-col items-center justify-center gap-gutter-md">
+          <div id="dragNumberCard" draggable="true" class="w-48 h-48 rounded-xl bg-primary text-on-primary border-4 border-outline shadow-lg flex flex-col items-center justify-center gap-gutter-xs cursor-grab active:cursor-grabbing hover:brightness-105 transition-transform">
+            <span class="font-display text-display-xl leading-none" data-design-text-token="display-xl">3</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">拖动我</span>
+          </div>
+        </div>
+
+        <!-- 右侧：3 组气球目标槽位 -->
+        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- 2 个气球 -->
+          <button type="button" data-count="2" class="drop-target bg-surface-container-lowest border-4 border-dashed border-outline rounded-xl p-gutter-lg shadow-md hover:bg-secondary-container cursor-pointer flex flex-col items-center justify-center gap-gutter-md min-h-touch-target h-full">
+            <div class="flex items-center justify-center gap-gutter-sm">
+              <svg width="44" height="64" viewBox="0 0 44 64" fill="none"><ellipse cx="22" cy="22" rx="18" ry="20" fill="#54C6EB" stroke="#5B4A3F" stroke-width="4"></ellipse><path d="M22 42V60" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round"></path></svg>
+              <svg width="44" height="64" viewBox="0 0 44 64" fill="none"><ellipse cx="22" cy="22" rx="18" ry="20" fill="#FFD166" stroke="#5B4A3F" stroke-width="4"></ellipse><path d="M22 42V60" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round"></path></svg>
+            </div>
+            <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">拖到这里</span>
+          </button>
+
+          <!-- 3 个气球（正确答案） -->
+          <button type="button" data-count="3" class="drop-target bg-surface-container-lowest border-4 border-dashed border-outline rounded-xl p-gutter-lg shadow-md hover:bg-secondary-container cursor-pointer flex flex-col items-center justify-center gap-gutter-md min-h-touch-target h-full">
+            <div class="flex items-center justify-center gap-gutter-xs">
+              <svg width="44" height="64" viewBox="0 0 44 64" fill="none"><ellipse cx="22" cy="22" rx="18" ry="20" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4"></ellipse><path d="M22 42V60" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round"></path></svg>
+              <svg width="44" height="64" viewBox="0 0 44 64" fill="none"><ellipse cx="22" cy="22" rx="18" ry="20" fill="#7ED957" stroke="#5B4A3F" stroke-width="4"></ellipse><path d="M22 42V60" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round"></path></svg>
+              <svg width="44" height="64" viewBox="0 0 44 64" fill="none"><ellipse cx="22" cy="22" rx="18" ry="20" fill="#54C6EB" stroke="#5B4A3F" stroke-width="4"></ellipse><path d="M22 42V60" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round"></path></svg>
+            </div>
+            <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">拖到这里</span>
+          </button>
+
+          <!-- 4 个气球 -->
+          <button type="button" data-count="4" class="drop-target bg-surface-container-lowest border-4 border-dashed border-outline rounded-xl p-gutter-lg shadow-md hover:bg-secondary-container cursor-pointer flex flex-col items-center justify-center gap-gutter-md min-h-touch-target h-full">
+            <div class="grid grid-cols-2 gap-gutter-xs">
+              <svg width="38" height="54" viewBox="0 0 44 64" fill="none"><ellipse cx="22" cy="22" rx="18" ry="20" fill="#FFD166" stroke="#5B4A3F" stroke-width="4"></ellipse><path d="M22 42V60" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round"></path></svg>
+              <svg width="38" height="54" viewBox="0 0 44 64" fill="none"><ellipse cx="22" cy="22" rx="18" ry="20" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4"></ellipse><path d="M22 42V60" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round"></path></svg>
+              <svg width="38" height="54" viewBox="0 0 44 64" fill="none"><ellipse cx="22" cy="22" rx="18" ry="20" fill="#54C6EB" stroke="#5B4A3F" stroke-width="4"></ellipse><path d="M22 42V60" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round"></path></svg>
+              <svg width="38" height="54" viewBox="0 0 44 64" fill="none"><ellipse cx="22" cy="22" rx="18" ry="20" fill="#7ED957" stroke="#5B4A3F" stroke-width="4"></ellipse><path d="M22 42V60" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round"></path></svg>
+            </div>
+            <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">拖到这里</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="nextStepWrap" hidden>
+        <a href="../level-map/LevelMap.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="min-h-touch-min px-gutter-xl py-gutter-md rounded-full bg-tertiary text-on-tertiary border-4 border-outline shadow-lg hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce inline-flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">celebration</span>
+          <span class="font-headline text-headline-md" data-design-text-token="headline-md">匹配成功！回地图解锁下一关</span>
+        </a>
+      </div>
+    </main>
+
+    <footer class="h-gutter-sm"></footer>
+  </div>
+
+  <script>
+    (function () {
+      var guideEl = document.getElementById('matchGuideText');
+      var targets = document.querySelectorAll('.drop-target');
+      var dragCard = document.getElementById('dragNumberCard');
+      var nextWrap = document.getElementById('nextStepWrap');
+      var mascotBtn = document.getElementById('qiqiMascotBtn');
+      var soundBtn = document.getElementById('soundToggleBtn');
+      var praises = [
+        '把数字 3 送去 3 个气球那里吧，你一定行！',
+        '慢慢数一数每组有几个气球哦！',
+        '奇奇在这里陪着你，加油！'
+      ];
+      var praiseIdx = 0;
+
+      function isMuted() {
+        try { return window.localStorage.getItem('qiqi_muted') === '1'; } catch (e) { return false; }
+      }
+
+      function speakQiqi(text) {
+        if (isMuted()) return;
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(String(text || '').replace(/[“”]/g, ''));
+          utter.lang = 'zh-CN';
+          utter.rate = 0.88;
+          utter.pitch = 1.15;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      if (mascotBtn && guideEl) {
+        mascotBtn.addEventListener('click', function () {
+          var msg = praises[praiseIdx % praises.length];
+          praiseIdx += 1;
+          guideEl.textContent = '“' + msg + '”';
+          speakQiqi(msg);
+        });
+      }
+
+      if (soundBtn && guideEl) {
+        soundBtn.addEventListener('click', function () {
+          speakQiqi(guideEl.textContent);
+        });
+      }
+
+      function checkTarget(target) {
+        var count = target.getAttribute('data-count');
+        targets.forEach(function (t) {
+          t.classList.remove('bg-tertiary-container', 'bg-warning');
+          t.classList.add('bg-surface-container-lowest');
+        });
+        if (count === '3') {
+          target.classList.remove('bg-surface-container-lowest');
+          target.classList.add('bg-tertiary-container');
+          var winMsg = '对对对，3 个气球！匹配成功，真棒！';
+          if (guideEl) guideEl.textContent = '“' + winMsg + '”';
+          speakQiqi(winMsg);
+          if (nextWrap) nextWrap.hidden = false;
+        } else {
+          target.classList.remove('bg-surface-container-lowest');
+          target.classList.add('bg-warning');
+          var tryMsg = '再数一数，找找 3 个气球。';
+          if (guideEl) guideEl.textContent = '“' + tryMsg + '”';
+          speakQiqi(tryMsg);
+        }
+      }
+
+      if (dragCard) {
+        dragCard.addEventListener('dragstart', function (e) {
+          if (e.dataTransfer) e.dataTransfer.setData('text/plain', '3');
+          speakQiqi('数字 3，找一找 3 个气球吧');
+        });
+        dragCard.addEventListener('click', function () {
+          speakQiqi('这是数字 3，点一点有 3 个气球的框框吧');
+        });
+      }
+
+      targets.forEach(function (t) {
+        t.addEventListener('dragover', function (e) { e.preventDefault(); });
+        t.addEventListener('drop', function (e) {
+          e.preventDefault();
+          checkTarget(t);
+        });
+        t.addEventListener('click', function () {
+          checkTarget(t);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

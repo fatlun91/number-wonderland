@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家长中心 · 数字小乐园</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-orange': '#FF9F43',
+        'brand-sky': '#54C6EB',
+        'brand-green': '#7ED957',
+        'brand-yellow': '#FFD166',
+        'brand-brown': '#5B4A3F',
+        'cream-bg': '#FFF6E9',
+        'sky-bg': '#EAF6FF',
+        'primary': '#FF9F43',
+        'on-primary': '#2E1500',
+        'primary-container': '#FFEEE2',
+        'on-primary-container': '#4C2700',
+        'secondary': '#54C6EB',
+        'on-secondary': '#001F28',
+        'secondary-container': '#DDF4FF',
+        'on-secondary-container': '#003544',
+        'tertiary': '#7ED957',
+        'on-tertiary': '#062100',
+        'tertiary-container': '#CDFFB1',
+        'on-tertiary-container': '#0F3900',
+        'warning': '#FFD166',
+        'on-warning': '#251A00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'surface': '#FFF6E9',
+        'on-surface': '#5B4A3F',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FFFBFF',
+        'surface-container': '#FFEDE4',
+        'surface-container-high': '#F7DECF',
+        'on-surface-variant': '#6D5B4F',
+        'outline': '#5B4A3F',
+        'outline-variant': '#DAC2B4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+        'touch-min': '64px',
+        'touch-target': '88px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Capriola"', 'sans-serif'],
+        'body': ['"Capriola"', 'sans-serif'],
+        'label': ['"Capriola"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['112px', { lineHeight: '120px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['64px', { lineHeight: '72px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['42px', { lineHeight: '50px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['20px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press-bounce': '120ms',
+        'surface-enter': '300ms',
+        'mascot-idle': '2400ms',
+      },
+      transitionDelay: {
+        'press-bounce': '0ms',
+        'surface-enter': '0ms',
+        'mascot-idle': '0ms',
+      },
+      transitionTimingFunction: {
+        'press-bounce': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'mascot-idle': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Capriola:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] w-full flex flex-col p-page-margin gap-gutter-lg max-w-6xl mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- 顶部栏 -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <a href="../home/Home.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="返回首页" class="w-touch-min h-touch-min rounded-full bg-surface-container-lowest text-on-surface border-4 border-outline shadow-md hover:bg-primary-container active:translate-y-1 transition-transform duration-press-bounce inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">家长中心</h1>
+          <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">学习报告、护眼时长与课程解锁管理</span>
+        </div>
+      </div>
+
+      <button id="openGateBtn" type="button" class="min-h-touch-min px-gutter-lg py-gutter-sm rounded-full bg-secondary-container text-on-secondary-container border-4 border-outline shadow-sm hover:brightness-95 cursor-pointer inline-flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">lock</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">预览家长门锁</span>
+      </button>
+    </header>
+
+    <!-- 奇奇陪伴提示条 -->
+    <button id="qiqiMascotBtn" type="button" aria-label="点击听奇奇语音鼓励" class="w-full flex items-center justify-between gap-gutter-md bg-surface-container-lowest border-4 border-outline rounded-xl px-gutter-lg py-gutter-sm shadow-sm hover:bg-primary-container active:translate-y-0.5 transition-transform cursor-pointer text-left">
+      <div class="flex items-center gap-gutter-md">
+        <svg width="64" height="64" viewBox="0 0 120 120" fill="none" class="shrink-0" aria-hidden="true">
+          <path d="M30 48L22 20L48 34Z" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"></path>
+          <path d="M90 48L98 20L72 34Z" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"></path>
+          <ellipse cx="60" cy="64" rx="34" ry="28" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4"></ellipse>
+          <path d="M28 68C28 82 42 92 60 92C78 92 92 82 92 68C82 67 74 73 60 73C46 73 38 67 28 68Z" fill="#FFF6E9"></path>
+          <circle cx="46" cy="60" r="5" fill="#5B4A3F"></circle>
+          <circle cx="74" cy="60" r="5" fill="#5B4A3F"></circle>
+          <ellipse cx="60" cy="70" rx="4.5" ry="3.5" fill="#5B4A3F"></ellipse>
+        </svg>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">奇奇全程陪伴 · 点击听语音鼓励</span>
+          <p id="parentGuideText" class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+            “爸爸妈妈好！宝贝已经掌握数字 1 和 2 啦，正在努力学习数字 3 呢！”
+          </p>
+        </div>
+      </div>
+      <span class="w-touch-min h-touch-min rounded-full bg-secondary text-on-secondary border-4 border-outline inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">volume_up</span>
+      </span>
+    </button>
+
+    <!-- 汇总指标卡 -->
+    <section aria-label="学习汇总" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-primary-container text-on-primary-container border-4 border-outline rounded-lg p-gutter-lg shadow-sm flex items-center justify-between">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">累计学习时长</span>
+          <span class="font-display text-display-lg text-on-primary-container tabular-nums" data-design-text-token="display-lg">28 分钟</span>
+        </div>
+        <span class="material-symbols-outlined text-display-lg text-on-primary-container" aria-hidden="true">schedule</span>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-tertiary-container text-on-tertiary-container border-4 border-outline rounded-lg p-gutter-lg shadow-sm flex items-center justify-between">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-tertiary-container" data-design-text-token="label-sm">已完成数字</span>
+          <span class="font-display text-display-lg text-on-tertiary-container tabular-nums" data-design-text-token="display-lg">2 / 10</span>
+        </div>
+        <span class="material-symbols-outlined text-display-lg text-on-tertiary-container" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-secondary-container text-on-secondary-container border-4 border-outline rounded-lg p-gutter-lg shadow-sm flex items-center justify-between">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-secondary-container" data-design-text-token="label-sm">综合正确率</span>
+          <span class="font-display text-display-lg text-on-secondary-container tabular-nums" data-design-text-token="display-lg">86%</span>
+        </div>
+        <span class="material-symbols-outlined text-display-lg text-on-secondary-container" aria-hidden="true">trending_up</span>
+      </article>
+    </section>
+
+    <!-- 主内容两栏：学习报告 + 时长与解锁管理 -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <!-- 左侧：1~10 学习报告柱状图 -->
+      <section class="lg:col-span-7 bg-surface-container-lowest border-4 border-outline rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">数字 1～10 学习报告</h2>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">纯本地记录</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- 数字 1 -->
+          <div class="grid grid-cols-12 items-center gap-gutter-sm">
+            <span class="col-span-2 font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">数字 1</span>
+            <div class="col-span-7 h-5 rounded-full bg-surface-container overflow-hidden border-2 border-outline">
+              <div class="h-full w-full bg-tertiary"></div>
+            </div>
+            <span class="col-span-3 text-right font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">100% · 已完成</span>
+          </div>
+
+          <!-- 数字 2 -->
+          <div class="grid grid-cols-12 items-center gap-gutter-sm">
+            <span class="col-span-2 font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">数字 2</span>
+            <div class="col-span-7 h-5 rounded-full bg-surface-container overflow-hidden border-2 border-outline">
+              <div class="h-full w-4/5 bg-tertiary"></div>
+            </div>
+            <span class="col-span-3 text-right font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">82% · 已完成</span>
+          </div>
+
+          <!-- 数字 3 -->
+          <div class="grid grid-cols-12 items-center gap-gutter-sm">
+            <span class="col-span-2 font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">数字 3</span>
+            <div class="col-span-7 h-5 rounded-full bg-surface-container overflow-hidden border-2 border-outline">
+              <div class="h-full w-2/3 bg-primary"></div>
+            </div>
+            <span class="col-span-3 text-right font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">75% · 学习中</span>
+          </div>
+
+          <!-- 数字 4~10 未开始 -->
+          <div class="grid grid-cols-12 items-center gap-gutter-sm">
+            <span class="col-span-2 font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">4 ～ 10</span>
+            <div class="col-span-7 h-5 rounded-full bg-surface-container overflow-hidden border-2 border-outline-variant">
+              <div class="h-full w-0 bg-surface-container-high"></div>
+            </div>
+            <span class="col-span-3 text-right font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">待解锁</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：使用时长限制 + 课程解锁管理 -->
+      <section class="lg:col-span-5 flex flex-col gap-gutter-lg">
+        <!-- 护眼时长设置 -->
+        <article class="bg-surface-container-lowest border-4 border-outline rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">使用时长与休息提醒</h2>
+
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">每日使用上限</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">默认 20 分钟，超时锁定玩法</span>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container border-2 border-outline font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">20 分钟</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">单次休息提醒</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">连续使用 15 分钟语音提醒</span>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container border-2 border-outline font-label text-label-sm" data-design-text-token="label-sm">已开启</span>
+          </div>
+        </article>
+
+        <!-- 课程解锁管理 -->
+        <article class="bg-surface-container-lowest border-4 border-outline rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">课程解锁管理</h2>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            当前为「顺序解锁」模式，您也可以手动解锁全部关卡供孩子自由练习。
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" class="min-h-touch-min px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary border-4 border-outline font-label text-label-lg cursor-pointer hover:brightness-105">
+              <span data-design-text-token="label-lg">全部解锁</span>
+            </button>
+            <button type="button" class="min-h-touch-min px-gutter-lg py-gutter-sm rounded-full bg-surface-container text-on-surface border-4 border-outline font-label text-label-lg cursor-pointer hover:bg-secondary-container">
+              <span data-design-text-token="label-lg">恢复顺序解锁</span>
+            </button>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- 家长门锁弹窗（简单计算题验证） -->
+  <div id="parentGateModal" hidden class="fixed inset-0 z-50 bg-outline bg-opacity-50 flex items-center justify-center p-gutter-lg">
+    <div class="bg-surface-container-lowest border-4 border-outline rounded-xl p-gutter-xl shadow-xl max-w-md w-full flex flex-col gap-gutter-lg text-center">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">家长安全验证</span>
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">7 + 5 = ?</h2>
+      </div>
+      <input id="gateAnswerInput" type="number" placeholder="请输入计算结果" class="w-full px-gutter-lg py-gutter-md rounded-lg border-4 border-outline bg-surface text-on-surface font-mono text-headline-md text-center focus:outline-none focus:ring-4 focus:ring-secondary">
+      <p id="gateErrorText" hidden class="font-body text-body-md text-error" data-design-text-token="body-md">答案不对哦，请再算一算。</p>
+      <div class="grid grid-cols-2 gap-gutter-md">
+        <button id="closeGateBtn" type="button" class="min-h-touch-min rounded-full bg-surface-container text-on-surface border-4 border-outline font-label text-label-lg cursor-pointer">
+          <span data-design-text-token="label-lg">返回</span>
+        </button>
+        <button id="verifyGateBtn" type="button" class="min-h-touch-min rounded-full bg-primary text-on-primary border-4 border-outline font-label text-label-lg cursor-pointer">
+          <span data-design-text-token="label-lg">确认进入</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var modal = document.getElementById('parentGateModal');
+      var openBtn = document.getElementById('openGateBtn');
+      var closeBtn = document.getElementById('closeGateBtn');
+      var verifyBtn = document.getElementById('verifyGateBtn');
+      var inputEl = document.getElementById('gateAnswerInput');
+      var errEl = document.getElementById('gateErrorText');
+      var mascotBtn = document.getElementById('qiqiMascotBtn');
+      var guideEl = document.getElementById('parentGuideText');
+      var tips = [
+        '爸爸妈妈好！宝贝已经掌握数字 1 和 2 啦，正在努力学习数字 3 呢！',
+        '每天学 20 分钟护眼又轻松，记得多夸夸宝贝哦！',
+        '宝贝完成得真棒，奇奇会一直陪着宝贝快乐学数字！'
+      ];
+      var tipIdx = 0;
+
+      function isMuted() {
+        try { return window.localStorage.getItem('qiqi_muted') === '1'; } catch (e) { return false; }
+      }
+
+      function speakQiqi(text) {
+        if (isMuted()) return;
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(String(text || '').replace(/[“”]/g, ''));
+          utter.lang = 'zh-CN';
+          utter.rate = 0.88;
+          utter.pitch = 1.15;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      if (mascotBtn && guideEl) {
+        mascotBtn.addEventListener('click', function () {
+          var msg = tips[tipIdx % tips.length];
+          tipIdx += 1;
+          guideEl.textContent = '“' + msg + '”';
+          speakQiqi(msg);
+        });
+      }
+
+      if (openBtn && modal) {
+        openBtn.addEventListener('click', function () {
+          modal.hidden = false;
+          if (errEl) errEl.hidden = true;
+          if (inputEl) inputEl.value = '';
+        });
+      }
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', function () {
+          modal.hidden = true;
+        });
+      }
+      if (verifyBtn && inputEl && modal) {
+        verifyBtn.addEventListener('click', function () {
+          if (String(inputEl.value).trim() === '12') {
+            modal.hidden = true;
+          } else if (errEl) {
+            errEl.hidden = false;
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

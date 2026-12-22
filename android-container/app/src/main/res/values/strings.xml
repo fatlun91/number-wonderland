@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">数字小乐园</string>
+    <string name="link_title">输入游戏链接</string>
+    <string name="link_hint">http://192.168.1.100:8000/index.html</string>
+    <string name="confirm">确 定</string>
+    <string name="invalid_url">请输入有效的网址</string>
+    <string name="back_twice">再按一次返回链接输入页</string>
+    <string name="load_failed">加载失败，请检查链接</string>
+    <string name="retry">重试</string>
+</resources>

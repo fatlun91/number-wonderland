@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>首页 · 数字小乐园</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <div class="page fade-in">
+        <!-- 装饰云朵 -->
+        <div aria-hidden="true" class="cloud" style="position:absolute; top:36px; left:60px; opacity:.85;">
+          <svg width="150" height="76" viewBox="0 0 160 80"><path d="M35 65H128C141 65 150 56 150 44C150 33 141 24 130 24C126 12 114 4 100 4C84 4 71 14 67 28C63 25 58 23 52 23C38 23 27 34 27 47C20 48 14 54 14 61C14 63 23 65 35 65Z" fill="#FFFFFF" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"/></svg>
+        </div>
+        <div aria-hidden="true" class="cloud slow" style="position:absolute; top:20px; right:110px; opacity:.75;">
+          <svg width="120" height="62" viewBox="0 0 160 80"><path d="M35 65H128C141 65 150 56 150 44C150 33 141 24 130 24C126 12 114 4 100 4C84 4 71 14 67 28C63 25 58 23 52 23C38 23 27 34 27 47C20 48 14 54 14 61C14 63 23 65 35 65Z" fill="#FFFFFF" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"/></svg>
+        </div>
+
+        <!-- 顶部栏 -->
+        <header class="topbar">
+          <span class="pill">
+            <span class="icon" style="font-size:20px; color:var(--primary);" id="badgeIcon"></span>
+            <span class="t-label-lg">2～4 岁数字启蒙</span>
+          </span>
+          <button id="soundBtn" class="btn btn-icon" type="button" aria-label="声音开关">
+            <span id="soundIcon" style="font-size:32px;"></span>
+          </button>
+        </header>
+
+        <!-- 主舞台 -->
+        <main class="page-main">
+          <div class="hero-layout">
+            <!-- 奇奇 -->
+            <section style="display:flex; flex-direction:column; align-items:center; gap:var(--g-md);">
+              <div class="bubble" style="max-width:420px; text-align:center;">
+                <p id="qiqiSpeech" class="t-body-lg">小朋友你好！我是奇奇，我们一起去数字乐园玩吧！</p>
+              </div>
+              <button id="qiqiMascotBtn" type="button" aria-label="点击和奇奇打招呼" style="cursor:pointer;">
+                <span id="mascotWrap"></span>
+              </button>
+            </section>
+
+            <!-- 标题与进入 -->
+            <section style="display:flex; flex-direction:column; gap:var(--g-xl);">
+              <div style="display:flex; flex-direction:column; gap:var(--g-sm);">
+                <div style="display:flex; gap:var(--g-sm); flex-wrap:wrap;">
+                  <span class="pill solid t-headline-md">1 · 2 · 3</span>
+                  <span class="pill green t-label-lg">点一点 · 拖一拖</span>
+                </div>
+                <h1 class="t-display-lg" style="color:var(--on-surface);">数字小乐园</h1>
+                <p class="t-body-lg muted-text" style="max-width:430px;">和奇奇一起认数字、数小鸟、配气球，轻松认识 1～10！</p>
+              </div>
+              <div>
+                <a id="enterBtn" href="level-map.html" class="btn btn-primary btn-lg">
+                  <span class="icon" style="font-size:40px;"></span>
+                  <span>进入数字乐园</span>
+                </a>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <!-- 底部栏 -->
+        <footer class="topbar" style="padding-top:var(--g-md);">
+          <div style="display:flex; align-items:center; gap:var(--g-sm); color:var(--on-surface-variant);">
+            <span id="shieldIcon" class="icon" style="font-size:22px;"></span>
+            <span class="t-label-sm">纯离线 · 无广告 · 护眼慢节奏</span>
+          </div>
+          <a href="parent.html" class="btn btn-surface-ghost btn-md">
+            <span id="lockIcon" class="icon" style="font-size:20px;"></span>
+            <span class="t-label-sm">家长中心</span>
+          </a>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <div id="landscape" hidden>
+    <span class="spin">🔄</span>
+    <p class="t-headline-md">请把平板横过来玩哦</p>
+    <p class="t-body-lg muted-text">横屏体验更棒，和小奇奇一起学数字吧！</p>
+  </div>
+
+  <script src="js/courses.js"></script>
+  <script src="js/recordings.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

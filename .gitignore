@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Android 构建产物与本地配置
+android-container/.gradle/
+android-container/build/
+android-container/app/build/
+android-container/local.properties
+android-container/keystore/
+*.keystore
+*.jks
+captures/
+
+# 日志
+*.log
+
+# easyVoice（第三方 TTS 服务）依赖与生成物
+easyVoice/node_modules/
+easyVoice/logs/
+easyVoice/packages/*/dist/
+easyVoice/packages/*/node_modules/
+easyVoice/packages/backend/audio/
+easyVoice/.env
+easyVoice/.cache/
+easyVoice/.turbo/
+easyVoice/*.log
