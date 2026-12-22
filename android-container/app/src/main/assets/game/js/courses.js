@@ -112,6 +112,16 @@
           },
           items: matchItems,
           audioUrl: null
+        },
+        {
+          type: 'fingers',
+          number: number,
+          voice: {
+            prompt: '伸出了几根手指呀？数一数，选出正确的数字吧！',
+            retry: '再数一数竖起来的手指有几根哦！',
+            done: '数手指真厉害！'
+          },
+          audioUrl: null
         }
       ]
     };

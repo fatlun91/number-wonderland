@@ -386,8 +386,7 @@
       var div = document.createElement('div');
       div.className = 'finger-guide';
       div.innerHTML =
-        '<span class="fg-img" role="img" aria-label="点这里"><i class="fg-shape"></i></span>' +
-        '<span class="fg-label">' + (label || '点这里') + '</span>';
+        '<span class="fg-img" role="img" aria-label="点这里"><i class="fg-shape"></i></span>';
       div.style.left = (p.x + p.w / 2 + (opts.dx || 30)) + 'px';
       div.style.top = (p.y + p.h - overlap) + 'px';
       div.style.transform = 'translateX(-50%)';
@@ -555,6 +554,12 @@
     layout();
   }
 
+  /* 当前舞台缩放比例（用于拖拽时把屏幕位移换算回舞台坐标） */
+  function stageScale() {
+    if (window.innerHeight > window.innerWidth) return 1;
+    return Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  }
+
   /* ---------- 全局提示 ---------- */
   var toastTimer = null;
   function toast(html, ms) {
@@ -605,6 +610,7 @@
     icon: icon,
     itemSVG: itemSVG,
     initStage: initStage,
+    stageScale: stageScale,
     toast: toast
   };
 })();

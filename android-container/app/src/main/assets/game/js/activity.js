@@ -64,12 +64,14 @@
   function nextHref() {
     if (type === 'count') return 'activity.html?unit=' + encodeURIComponent(unitId) + '&type=recognize';
     if (type === 'recognize') return 'activity.html?unit=' + encodeURIComponent(unitId) + '&type=match';
+    if (type === 'match') return 'activity.html?unit=' + encodeURIComponent(unitId) + '&type=fingers';
     return 'level-map.html';
   }
   function nextLabel() {
     if (type === 'count') return '太棒了！去认一认';
     if (type === 'recognize') return '真厉害！去配一配';
-    return '过关啦！回地图';
+    if (type === 'match') return '真棒！去数手指';
+    return '全部通关！回地图';
   }
 
   function showNext() {
@@ -88,8 +90,8 @@
         '<span id="sortProgress" class="pill solid t-mono" style="font-size:16px;">0 / ' + sortN + '</span></div>';
       return;
     }
-    var names = { count: '1 数一数', recognize: '2 认一认', match: '3 配一配' };
-    var order = ['count', 'recognize', 'match'];
+    var names = { count: '1 数一数', recognize: '2 认一认', match: '3 配一配', fingers: '4 数手指' };
+    var order = ['count', 'recognize', 'match', 'fingers'];
     var html = '<div class="steps">';
     order.forEach(function (t, i) {
       var done = NW.progress.activityDone(unitId, t);
@@ -137,8 +139,6 @@
       hero.classList.remove('pop'); void hero.offsetWidth; hero.classList.add('pop');
       setGuide(v.intro + '。你听清了吗？');
       say(v.intro);
-      NW.guide.clear();
-      outlineHint('.choice-grid', 0);
     });
 
     document.querySelectorAll('.choice').forEach(function (b) {
@@ -161,8 +161,6 @@
           setGuide(v.retry);
           NW.mascot.setState('encourage');
           say(v.retry);
-          NW.guide.clear();
-          outlineHint('.choice-grid', 300);
           setTimeout(function () { b.classList.remove('wrong'); NW.mascot.setState('idle'); }, 900);
         }
       });
@@ -282,15 +280,30 @@
     var groups = document.querySelectorAll('.match-group');
     var selected = false;
     var suppressClick = false;
+    var dragging = false, moved = false, sx = 0, sy = 0;
+    var tx = 0, ty = 0, startTx = 0, startTy = 0;
+    var returnTimer = null;
+
+    function applyNumTransform() {
+      num.style.transform = (tx === 0 && ty === 0) ? '' : 'translate(' + tx + 'px,' + ty + 'px) scale(1.08)';
+    }
+
+    /* 松手后 3 秒内无新拖拽才回弹 */
+    function scheduleReturn() {
+      if (returnTimer) { clearTimeout(returnTimer); returnTimer = null; }
+      returnTimer = setTimeout(resetNum, 3000);
+    }
 
     function resetNum() {
+      if (returnTimer) { clearTimeout(returnTimer); returnTimer = null; }
+      tx = 0; ty = 0;
       num.classList.remove('selected', 'dragging');
       num.style.transform = '';
       num.style.pointerEvents = '';
       selected = false;
     }
 
-    function placeOn(group) {
+    function placeOn(group, delayReset) {
       var cnt = parseInt(group.getAttribute('data-count'), 10);
       if (cnt === activity.number) {
         NW.audio.correct();
@@ -301,6 +314,7 @@
         say(v.correct, function () { say(v.done); });
         showNext();
         NW.guide.clear();
+        resetNum();
       } else {
         NW.audio.wrong();
         NW.progress.recordAttempt(unitId, 'match', false);
@@ -312,8 +326,8 @@
         NW.guide.clear();
         outlineHint('#matchNumber', 300);
         setTimeout(function () { group.style.background = ''; group.classList.remove('drop-hover'); NW.mascot.setState('idle'); }, 900);
+        if (delayReset) scheduleReturn(); else resetNum();
       }
-      resetNum();
     }
 
     /* 点选兜底：点数字选中，点组放置 */
@@ -333,31 +347,167 @@
       });
     });
 
-    /* 拖拽 */
-    var dragging = false, moved = false, sx = 0, sy = 0;
+    /* 拖拽：跟手；松手后 3 秒内无新拖拽才回弹 */
     num.addEventListener('pointerdown', function (e) {
+      if (returnTimer) { clearTimeout(returnTimer); returnTimer = null; }
       NW.guide.clear();
       dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
+      startTx = tx; startTy = ty;
       try { num.setPointerCapture(e.pointerId); } catch (err) {}
       num.classList.add('dragging');
       num.style.pointerEvents = 'none';
     });
     num.addEventListener('pointermove', function (e) {
       if (!dragging) return;
-      var dx = e.clientX - sx, dy = e.clientY - sy;
-      if (!moved && Math.hypot(dx, dy) > 8) moved = true;
-      if (moved) num.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      var s = NW.stageScale();
+      var rx = e.clientX - sx, ry = e.clientY - sy;
+      if (!moved && Math.hypot(rx, ry) > 8) moved = true;
+      if (moved) {
+        tx = startTx + rx / s;
+        ty = startTy + ry / s;
+        applyNumTransform();
+      }
     });
     num.addEventListener('pointerup', function (e) {
       if (!dragging) return;
       dragging = false;
-      if (!moved) { num.style.pointerEvents = ''; num.classList.remove('dragging'); return; }
+      if (!moved) {
+        num.style.pointerEvents = '';
+        num.classList.remove('dragging');
+        if (tx !== 0 || ty !== 0) scheduleReturn();
+        return;
+      }
       suppressClick = true;
-      /* 此时 num 仍为 pointer-events:none，命中检测拿到的是下方分组 */
+      num.classList.remove('dragging');
+      /* num 仍为 pointer-events:none，命中检测拿到的是下方分组 */
       var el = document.elementFromPoint(e.clientX, e.clientY);
       num.style.pointerEvents = '';
       var group = el && el.closest ? el.closest('.match-group') : null;
-      if (group) placeOn(group); else resetNum();
+      if (group) {
+        var cnt = parseInt(group.getAttribute('data-count'), 10);
+        placeOn(group, cnt !== activity.number);
+      } else {
+        scheduleReturn();
+      }
+    });
+  }
+
+  /* ---------- 玩法：数手指（手指算，学习当前数字） ---------- */
+  function renderFingers() {
+    var v = activity.voice;
+    var targetFingers = activity.number;
+    var counted = 0;
+
+    var FINGER_SPECS = [
+      { name: '大拇指', x: 25, topY: 66, joints: [94] },
+      { name: '食指', x: 57, topY: 30, joints: [62, 90] },
+      { name: '中指', x: 89, topY: 16, joints: [52, 84] },
+      { name: '无名指', x: 121, topY: 30, joints: [62, 90] },
+      { name: '小指', x: 153, topY: 48, joints: [74, 98] }
+    ];
+
+    function handSVG(raised, label, interactive, w, h) {
+      var palmTop = 118;
+      var inner = '<rect x="25" y="114" width="160" height="86" rx="34" fill="#FFD166" stroke="#5B4A3F" stroke-width="5"/>';
+      for (var i = 0; i < 5; i++) {
+        var up = i < raised;
+        var spec = FINGER_SPECS[i];
+        var fx = spec.x;
+        if (up) {
+          var fillH = (palmTop - spec.topY) + 22;
+          var joints = '';
+          for (var j = 0; j < spec.joints.length; j++) {
+            joints += '<line x1="' + (fx + 8) + '" y1="' + spec.joints[j] + '" x2="' + (fx + 24) + '" y2="' + spec.joints[j] + '" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round" opacity="0.38"/>';
+          }
+          var badgeY = Math.round((spec.topY + palmTop) / 2) + 6;
+          var attrs = interactive ? ' class="finger-btn" role="button" data-counted="0"' : '';
+          inner += '<g' + attrs + '>' +
+            '<rect class="finger-fill" x="' + fx + '" y="' + spec.topY + '" width="32" height="' + fillH + '" rx="16" fill="#FFD166"/>' +
+            '<path d="M ' + fx + ',124 L ' + fx + ',' + (spec.topY + 16) + ' A 16,16 0 0 1 ' + (fx + 32) + ',' + (spec.topY + 16) + ' L ' + (fx + 32) + ',124" fill="none" stroke="#5B4A3F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<rect x="' + (fx + 8) + '" y="' + (spec.topY + 6) + '" width="16" height="10" rx="5" fill="#FFF6E9" stroke="#5B4A3F" stroke-width="2.5" opacity="0.85"/>' +
+            joints +
+            (interactive ? '<g class="finger-badge" style="display:none;"><circle cx="' + (fx + 16) + '" cy="' + badgeY + '" r="12" fill="#FF9F43" stroke="#5B4A3F" stroke-width="2.5"/><text x="' + (fx + 16) + '" y="' + (badgeY + 5) + '" text-anchor="middle" fill="#2E1500" font-size="14" font-weight="700"></text></g>' : '') +
+            '</g>';
+        } else {
+          inner += '<g aria-hidden="true"><rect x="' + fx + '" y="96" width="32" height="32" rx="14" fill="#F7DECF" stroke="#5B4A3F" stroke-width="4.5"/><line x1="' + (fx + 8) + '" y1="112" x2="' + (fx + 24) + '" y2="112" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round" opacity="0.35"/></g>';
+        }
+      }
+      if (label) inner += '<text x="105" y="168" text-anchor="middle" fill="#251A00" font-size="18" font-weight="700">' + label + '</text>';
+      return '<svg width="' + (w || 184) + '" height="' + (h || 190) + '" viewBox="0 0 210 210" fill="none" style="overflow:visible;">' + inner + '</svg>';
+    }
+
+    function buildChoices(correct) {
+      var set = [correct];
+      var cands = [correct - 1, correct + 1, correct + 2, correct - 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      for (var i = 0; i < cands.length && set.length < 3; i++) {
+        var n = cands[i];
+        if (n >= 1 && n <= 10 && set.indexOf(n) === -1) set.push(n);
+      }
+      set.sort(function (a, b) { return a - b; });
+      return set;
+    }
+
+    activate(
+      '<div class="item-panel" id="handsStage"></div>' +
+      '<div class="choice-grid" id="fingerChoices"></div>' +
+      '<div id="nextWrap" class="pop" hidden><a class="btn btn-tertiary btn-lg" href="' + nextHref() + '">' +
+        '<span class="icon" style="font-size:30px;">' + NW.icon('trophy') + '</span>' + nextLabel() + '</a></div>'
+    );
+
+    setGuide(v.prompt);
+    setTimeout(function () { say(v.prompt); }, 450);
+
+    /* 渲染手与选项（目标 = 当前数字） */
+    var stage = document.getElementById('handsStage');
+    stage.innerHTML = targetFingers <= 5
+      ? handSVG(targetFingers, '一只手', true, 184, 190)
+      : handSVG(5, '左手 5 根', true, 184, 190) + handSVG(targetFingers - 5, '右手 ' + (targetFingers - 5) + ' 根', true, 184, 190);
+
+    stage.querySelectorAll('.finger-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (btn.getAttribute('data-counted') === '1') return;
+        counted++;
+        btn.setAttribute('data-counted', '1');
+        var fill = btn.querySelector('.finger-fill');
+        if (fill) fill.setAttribute('fill', '#7ED957');
+        var badge = btn.querySelector('.finger-badge');
+        var bt = btn.querySelector('.finger-badge text');
+        if (bt) bt.textContent = String(counted);
+        if (badge) badge.style.display = '';
+        var msg = counted < targetFingers
+          ? counted + '！继续点下一根手指吧！'
+          : '一共 ' + targetFingers + ' 根手指！在下面点出数字 ' + targetFingers + ' 吧！';
+        setGuide(msg);
+        say(msg);
+      });
+    });
+
+    var grid = document.getElementById('fingerChoices');
+    grid.innerHTML = buildChoices(targetFingers).map(function (n) {
+      return '<button type="button" class="choice" data-val="' + n + '">' + n + '</button>';
+    }).join('');
+    grid.querySelectorAll('.choice').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var val = parseInt(btn.getAttribute('data-val'), 10);
+        if (val === targetFingers) {
+          NW.audio.correct();
+          NW.progress.recordAttempt(unitId, 'fingers', true);
+          btn.classList.add('correct', 'pop');
+          var winMsg = '太棒了！就是 ' + targetFingers + ' 根手指！你真聪明！';
+          setGuide(winMsg + ' ' + v.done);
+          NW.mascot.setState('happy');
+          say(winMsg, function () { say(v.done); });
+          showNext();
+        } else {
+          NW.audio.wrong();
+          NW.progress.recordAttempt(unitId, 'fingers', false);
+          btn.classList.add('wrong');
+          setGuide(v.retry);
+          NW.mascot.setState('encourage');
+          say(v.retry);
+          setTimeout(function () { btn.classList.remove('wrong'); NW.mascot.setState('idle'); }, 900);
+        }
+      });
     });
   }
 
@@ -456,34 +606,72 @@
       slot.addEventListener('click', function () { place(slot, selectedNum); });
     });
 
-    /* 拖拽卡片到槽位 */
+    /* 拖拽卡片到槽位：跟手；松手后 3 秒内无新拖拽才回弹 */
     var dragging = false, moved = false, sx = 0, sy = 0, dragCard = null;
+
+    function snapCard(card) {
+      card._tx = 0; card._ty = 0;
+      card.style.transform = '';
+      card.classList.remove('selected');
+    }
+    function scheduleCardReturn(card) {
+      if (card._rt) clearTimeout(card._rt);
+      card._rt = setTimeout(function () { snapCard(card); }, 3000);
+    }
+    function applyCardTransform(card) {
+      card.style.transform = (card._tx === 0 && card._ty === 0) ? '' : 'translate(' + card._tx + 'px,' + card._ty + 'px)';
+    }
+
     cards.forEach(function (card) {
+      card._tx = 0; card._ty = 0; card._rt = null;
       card.addEventListener('pointerdown', function (e) {
         if (card.classList.contains('placed')) return;
+        if (card._rt) { clearTimeout(card._rt); card._rt = null; }
         dragging = true; moved = false; dragCard = card; sx = e.clientX; sy = e.clientY;
+        card._startTx = card._tx; card._startTy = card._ty;
         try { card.setPointerCapture(e.pointerId); } catch (err) {}
         card.style.pointerEvents = 'none';
         card.classList.add('selected');
       });
       card.addEventListener('pointermove', function (e) {
         if (!dragging || dragCard !== card) return;
-        var dx = e.clientX - sx, dy = e.clientY - sy;
-        if (!moved && Math.hypot(dx, dy) > 8) moved = true;
-        if (moved) card.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        var s = NW.stageScale();
+        var rx = e.clientX - sx, ry = e.clientY - sy;
+        if (!moved && Math.hypot(rx, ry) > 8) moved = true;
+        if (moved) {
+          card._tx = card._startTx + rx / s;
+          card._ty = card._startTy + ry / s;
+          applyCardTransform(card);
+        }
       });
       card.addEventListener('pointerup', function (e) {
         if (!dragging || dragCard !== card) return;
         dragging = false;
-        if (!moved) { card.style.pointerEvents = ''; card.style.transform = ''; dragCard = null; return; }
+        if (!moved) {
+          card.style.pointerEvents = '';
+          if (card._tx !== 0 || card._ty !== 0) scheduleCardReturn(card);
+          dragCard = null;
+          return;
+        }
         suppressClick = true;
         /* 卡片仍为 pointer-events:none，命中检测拿到的是下方槽位 */
         var el = document.elementFromPoint(e.clientX, e.clientY);
         card.style.pointerEvents = '';
-        card.style.transform = '';
+        card.classList.remove('selected');
         var slot = el && el.closest ? el.closest('.sort-slot') : null;
         var num = parseInt(card.getAttribute('data-num'), 10);
-        if (slot) place(slot, num);
+        if (slot) {
+          var expected = parseInt(slot.getAttribute('data-slot'), 10);
+          if (num === expected) {
+            snapCard(card);
+            place(slot, num);
+          } else {
+            place(slot, num);
+            scheduleCardReturn(card);
+          }
+        } else {
+          scheduleCardReturn(card);
+        }
         dragCard = null;
       });
     });
@@ -534,6 +722,7 @@
       else if (type === 'recognize') renderRecognize();
       else if (type === 'count') renderCount();
       else if (type === 'match') renderMatch();
+      else if (type === 'fingers') renderFingers();
     }
 
     if (limited) { NW.audio.bgmStop(); return; }
@@ -546,9 +735,10 @@
 
     /* 引导手指：先指向第一步，后续在各交互里分步重新指向 */
     if (sortN > 0) outlineHint('.sort-card', 900);
-    else if (type === 'recognize') outlineHint('#heroNumber', 900);
+    else if (type === 'recognize') outlineHint('.choice-grid', 900);
     else if (type === 'count') outlineHint('.count-item', 900);
     else if (type === 'match') outlineHint('#matchNumber', 900);
+    else if (type === 'fingers') outlineHint('#fingerChoices', 900);
 
     startTimers();
   }

@@ -1,0 +1,457 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>玩法 D · 数手指（手指算）</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-orange': '#FF9F43',
+        'brand-sky': '#54C6EB',
+        'brand-green': '#7ED957',
+        'brand-yellow': '#FFD166',
+        'brand-brown': '#5B4A3F',
+        'cream-bg': '#FFF6E9',
+        'sky-bg': '#EAF6FF',
+        'primary': '#FF9F43',
+        'on-primary': '#2E1500',
+        'primary-container': '#FFEEE2',
+        'on-primary-container': '#4C2700',
+        'secondary': '#54C6EB',
+        'on-secondary': '#001F28',
+        'secondary-container': '#DDF4FF',
+        'on-secondary-container': '#003544',
+        'tertiary': '#7ED957',
+        'on-tertiary': '#062100',
+        'tertiary-container': '#CDFFB1',
+        'on-tertiary-container': '#0F3900',
+        'warning': '#FFD166',
+        'on-warning': '#251A00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'surface': '#FFF6E9',
+        'on-surface': '#5B4A3F',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FFFBFF',
+        'surface-container': '#FFEDE4',
+        'surface-container-high': '#F7DECF',
+        'on-surface-variant': '#6D5B4F',
+        'outline': '#5B4A3F',
+        'outline-variant': '#DAC2B4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+        'touch-min': '64px',
+        'touch-target': '88px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Capriola"', 'sans-serif'],
+        'body': ['"Capriola"', 'sans-serif'],
+        'label': ['"Capriola"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['112px', { lineHeight: '120px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['64px', { lineHeight: '72px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['42px', { lineHeight: '50px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['20px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'press-bounce': '120ms',
+        'surface-enter': '300ms',
+        'mascot-idle': '2400ms',
+      },
+      transitionDelay: {
+        'press-bounce': '0ms',
+        'surface-enter': '0ms',
+        'mascot-idle': '0ms',
+      },
+      transitionTimingFunction: {
+        'press-bounce': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'mascot-idle': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Capriola:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes popIn {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-cream-bg to-tertiary-container text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] w-full flex flex-col justify-between p-page-margin gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- 顶部栏 -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <a href="../level-map/LevelMap.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="返回关卡地图" class="w-touch-min h-touch-min rounded-full bg-surface-container-lowest text-on-surface border-4 border-outline shadow-md hover:bg-primary-container active:translate-y-1 transition-transform duration-press-bounce inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <!-- 四步玩法进度指示 -->
+      <div class="inline-flex items-center gap-gutter-sm bg-surface-container-lowest border-4 border-outline rounded-full px-gutter-lg py-gutter-sm shadow-sm">
+        <a href="../activity-recognize/ActivityRecognize.html" class="px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm hover:brightness-95" data-design-text-token="label-sm">1 认一认</a>
+        <span class="w-gutter-sm h-1 bg-outline-variant rounded-full"></span>
+        <a href="../activity-count/ActivityCount.html" class="px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm hover:brightness-95" data-design-text-token="label-sm">2 数一数</a>
+        <span class="w-gutter-sm h-1 bg-outline-variant rounded-full"></span>
+        <a href="../activity-match/ActivityMatch.html" class="px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm hover:brightness-95" data-design-text-token="label-sm">3 配一配</a>
+        <span class="w-gutter-sm h-1 bg-outline-variant rounded-full"></span>
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary border-2 border-outline font-label text-label-sm" data-design-text-token="label-sm">4 数手指</span>
+      </div>
+
+      <button id="soundToggleBtn" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="重听语音" class="w-touch-min h-touch-min rounded-full bg-secondary text-on-secondary border-4 border-outline shadow-md hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce cursor-pointer inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">volume_up</span>
+      </button>
+    </header>
+
+    <!-- 主舞台：数手指游戏 -->
+    <main class="flex-1 flex flex-col items-center justify-center gap-gutter-lg max-w-5xl w-full mx-auto">
+      <!-- 奇奇引导 + 换一题 -->
+      <div class="flex flex-wrap items-center justify-center gap-gutter-md w-full">
+        <button id="qiqiMascotBtn" type="button" aria-label="点击听奇奇说话" class="flex items-center gap-gutter-md bg-surface-container-lowest border-4 border-outline rounded-xl px-gutter-lg py-gutter-sm shadow-md hover:bg-primary-container active:translate-y-0.5 transition-transform cursor-pointer text-left max-w-2xl">
+          <svg width="72" height="72" viewBox="0 0 120 120" fill="none" class="shrink-0" aria-hidden="true">
+            <path d="M30 48L22 20L48 34Z" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"></path>
+            <path d="M90 48L98 20L72 34Z" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4" stroke-linejoin="round"></path>
+            <ellipse cx="60" cy="64" rx="34" ry="28" fill="#FF9F43" stroke="#5B4A3F" stroke-width="4"></ellipse>
+            <path d="M28 68C28 82 42 92 60 92C78 92 92 82 92 68C82 67 74 73 60 73C46 73 38 67 28 68Z" fill="#FFF6E9"></path>
+            <circle cx="46" cy="60" r="5" fill="#5B4A3F"></circle>
+            <circle cx="74" cy="60" r="5" fill="#5B4A3F"></circle>
+            <ellipse cx="60" cy="70" rx="4.5" ry="3.5" fill="#5B4A3F"></ellipse>
+          </svg>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">奇奇小老师 · 点我听鼓励</span>
+              <span id="fingerRangeBadge" class="px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border-2 border-outline font-label text-label-sm" data-design-text-token="label-sm">1～10 手指算</span>
+            </div>
+            <p id="fingerGuideText" class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+              “伸出几根手指呀？点一点竖起的手指，再选出数字吧！”
+            </p>
+          </div>
+        </button>
+
+        <button id="newRoundBtn" type="button" class="min-h-touch-min px-gutter-lg py-gutter-sm rounded-full bg-warning text-on-warning border-4 border-outline shadow-md hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce cursor-pointer inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shuffle</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">换一题</span>
+        </button>
+      </div>
+
+      <!-- 手指展示区（支持 1~10，点竖起的手指逐根计数 + 1~5 手指图谱展示） -->
+      <section aria-label="数手指展示区" class="bg-surface-container-lowest border-4 border-outline rounded-xl px-gutter-xl py-gutter-md shadow-lg flex flex-col items-center justify-center gap-gutter-md w-full max-w-4xl">
+        <div id="handsStage" class="flex flex-wrap items-end justify-center gap-gutter-xl"></div>
+        <p id="tapHintText" class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+          小提示：可以一根一根点亮竖起的手指来数数哦！
+        </p>
+        <div class="w-full border-t-2 border-outline-variant pt-gutter-sm flex flex-col items-center gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">1～5 手指认识图谱</span>
+          <div id="fingerShowcase" class="grid grid-cols-5 gap-gutter-sm w-full max-w-2xl"></div>
+        </div>
+      </section>
+
+      <!-- 数字选项（3 选 1） -->
+      <section id="choiceGrid" aria-label="选择手指数" class="grid grid-cols-3 gap-gutter-xl w-full max-w-2xl"></section>
+
+      <!-- 过关 / 再玩一题 -->
+      <div id="nextStepWrap" hidden class="animate-pop flex flex-wrap items-center justify-center gap-gutter-md">
+        <button id="playAgainBtn" type="button" class="min-h-touch-min px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary border-4 border-outline shadow-lg hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce cursor-pointer inline-flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">refresh</span>
+          <span class="font-headline text-headline-md" data-design-text-token="headline-md">再来一题</span>
+        </button>
+        <a href="../level-map/LevelMap.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="min-h-touch-min px-gutter-xl py-gutter-md rounded-full bg-tertiary text-on-tertiary border-4 border-outline shadow-lg hover:brightness-105 active:translate-y-1 transition-transform duration-press-bounce inline-flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">celebration</span>
+          <span class="font-headline text-headline-md" data-design-text-token="headline-md">全部通关！回地图</span>
+        </a>
+      </div>
+    </main>
+
+    <footer class="h-gutter-sm"></footer>
+  </div>
+
+  <script>
+    (function () {
+      var targetFingers = 3;
+      var counted = 0;
+      var lastTarget = 0;
+
+      var guideEl = document.getElementById('fingerGuideText');
+      var handsStage = document.getElementById('handsStage');
+      var fingerShowcase = document.getElementById('fingerShowcase');
+      var choiceGrid = document.getElementById('choiceGrid');
+      var nextWrap = document.getElementById('nextStepWrap');
+      var mascotBtn = document.getElementById('qiqiMascotBtn');
+      var soundBtn = document.getElementById('soundToggleBtn');
+      var newRoundBtn = document.getElementById('newRoundBtn');
+      var playAgainBtn = document.getElementById('playAgainBtn');
+
+      var praises = [
+        '伸出你的小手一起比一比，数数就更简单啦！',
+        '竖起来的手指才算数哦，一根一根慢慢数！',
+        '奇奇为你加油，你一定能数对！'
+      ];
+      var praiseIdx = 0;
+
+      function isMuted() {
+        try { return window.localStorage.getItem('qiqi_muted') === '1'; } catch (e) { return false; }
+      }
+
+      function speakQiqi(text) {
+        if (isMuted()) return;
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(String(text || '').replace(/[“”]/g, ''));
+          utter.lang = 'zh-CN';
+          utter.rate = 0.88;
+          utter.pitch = 1.15;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      function buildChoices(correct) {
+        var set = [correct];
+        var candidates = [correct - 1, correct + 1, correct + 2, correct - 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        for (var i = 0; i < candidates.length && set.length < 3; i++) {
+          var n = candidates[i];
+          if (n >= 1 && n <= 10 && set.indexOf(n) === -1) {
+            set.push(n);
+          }
+        }
+        set.sort(function (a, b) { return a - b; });
+        return set;
+      }
+
+      // 绘制一体化的手掌+手指 SVG（raisedCount: 0..5），手指与手掌无缝融合为一体，等宽仅做长短差别，按真实关节数绘制（拇指1道/其余2道）
+      function renderHand(raisedCount, handLabel, isInteractive, svgWidth, svgHeight) {
+        var fingerSpecs = [
+          { name: '大拇指', x: 25, topY: 66, joints: [94] },
+          { name: '食指', x: 57, topY: 30, joints: [62, 90] },
+          { name: '中指', x: 89, topY: 16, joints: [52, 84] },
+          { name: '无名指', x: 121, topY: 30, joints: [62, 90] },
+          { name: '小指', x: 153, topY: 48, joints: [74, 98] }
+        ];
+
+        var w = svgWidth || 184;
+        var h = svgHeight || 190;
+        var palmTop = 118;
+
+        // 先画手掌底座（无顶部接缝，竖起的手指会覆盖并融入其中）
+        var svgInner = '<rect x="25" y="114" width="160" height="86" rx="34" fill="#FFD166" stroke="#5B4A3F" stroke-width="5"/>';
+
+        // 为未竖起的弯曲手指在手掌顶部保留连续轮廓，竖起的手指则无缝向上伸出
+        for (var i = 0; i < 5; i++) {
+          var isUp = i < raisedCount;
+          var spec = fingerSpecs[i];
+          var fx = spec.x;
+
+          if (isUp) {
+            var fillH = (palmTop - spec.topY) + 22;
+            var jointsSvg = '';
+            for (var j = 0; j < spec.joints.length; j++) {
+              jointsSvg += '<line x1="' + (fx + 8) + '" y1="' + spec.joints[j] + '" x2="' + (fx + 24) + '" y2="' + spec.joints[j] + '" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round" opacity="0.38"/>';
+            }
+            var badgeY = Math.round((spec.topY + palmTop) / 2) + 6;
+            var interactiveAttrs = isInteractive
+              ? ' class="finger-btn cursor-pointer" role="button" tabindex="0" aria-label="竖起的' + spec.name + '"'
+              : '';
+
+            svgInner += '<g' + interactiveAttrs + '>' +
+              '<rect class="finger-fill" x="' + fx + '" y="' + spec.topY + '" width="32" height="' + fillH + '" rx="16" fill="#FFD166"/>' +
+              '<path d="M ' + fx + ',124 L ' + fx + ',' + (spec.topY + 16) + ' A 16,16 0 0 1 ' + (fx + 32) + ',' + (spec.topY + 16) + ' L ' + (fx + 32) + ',124" fill="none" stroke="#5B4A3F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<rect x="' + (fx + 8) + '" y="' + (spec.topY + 6) + '" width="16" height="10" rx="5" fill="#FFF6E9" stroke="#5B4A3F" stroke-width="2.5" opacity="0.85"/>' +
+              jointsSvg +
+              (isInteractive
+                ? '<g class="finger-badge hidden">' +
+                  '<circle cx="' + (fx + 16) + '" cy="' + badgeY + '" r="12" fill="#FF9F43" stroke="#5B4A3F" stroke-width="2.5"/>' +
+                  '<text class="finger-badge-text" x="' + (fx + 16) + '" y="' + (badgeY + 5) + '" text-anchor="middle" fill="#2E1500" font-family="Space Mono, monospace" font-size="14" font-weight="700"></text>' +
+                  '</g>'
+                : '') +
+              '</g>';
+          } else {
+            // 弯曲收起的手指：贴合手掌顶部
+            svgInner += '<g aria-hidden="true">' +
+              '<rect x="' + fx + '" y="96" width="32" height="32" rx="14" fill="#F7DECF" stroke="#5B4A3F" stroke-width="4.5"/>' +
+              '<line x1="' + (fx + 8) + '" y1="112" x2="' + (fx + 24) + '" y2="112" stroke="#5B4A3F" stroke-width="3" stroke-linecap="round" opacity="0.35"/>' +
+              '</g>';
+          }
+        }
+
+        if (handLabel) {
+          svgInner += '<text x="105" y="168" text-anchor="middle" fill="#251A00" font-family="Capriola, sans-serif" font-size="18" font-weight="700">' + handLabel + '</text>';
+        }
+
+        return '<div class="flex flex-col items-center">' +
+          '<svg width="' + w + '" height="' + h + '" viewBox="0 0 210 210" fill="none" class="overflow-visible">' + svgInner + '</svg>' +
+          '</div>';
+      }
+
+      function renderShowcase() {
+        if (!fingerShowcase) return;
+        var html = '';
+        for (var n = 1; n <= 5; n++) {
+          html += '<button type="button" data-demo="' + n + '" class="demo-hand-btn flex flex-col items-center justify-center gap-gutter-xs bg-surface-container rounded-xl border-2 border-outline-variant hover:border-outline hover:bg-secondary-container p-gutter-xs cursor-pointer transition-transform active:scale-95">' +
+            renderHand(n, '', false, 84, 86) +
+            '<span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-lowest border-2 border-outline font-mono text-label-sm text-on-surface" data-design-text-token="label-sm">' + n + '</span>' +
+            '</button>';
+        }
+        fingerShowcase.innerHTML = html;
+        var demoBtns = fingerShowcase.querySelectorAll('.demo-hand-btn');
+        demoBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var num = btn.getAttribute('data-demo');
+            var msg = '看一看，这就是 ' + num + ' 根手指！';
+            if (guideEl) guideEl.textContent = '“' + msg + '”';
+            speakQiqi(msg);
+          });
+        });
+      }
+
+      function startRound(shouldSpeak) {
+        counted = 0;
+        if (nextWrap) nextWrap.hidden = true;
+
+        var candidates = [2, 3, 4, 5, 6, 7, 8, 9, 10].filter(function (n) { return n !== lastTarget; });
+        targetFingers = candidates[Math.floor(Math.random() * candidates.length)];
+        lastTarget = targetFingers;
+
+        var promptMsg = '伸出了几根手指呀？数一数，选出正确的数字吧！';
+        if (guideEl) guideEl.textContent = '“' + promptMsg + '”';
+        if (shouldSpeak) speakQiqi(promptMsg);
+
+        if (handsStage) {
+          if (targetFingers <= 5) {
+            handsStage.innerHTML = renderHand(targetFingers, '一只手', true, 184, 190);
+          } else {
+            handsStage.innerHTML = renderHand(5, '左手 5 根', true, 184, 190) + renderHand(targetFingers - 5, '右手 ' + (targetFingers - 5) + ' 根', true, 184, 190);
+          }
+
+          var fingerBtns = handsStage.querySelectorAll('.finger-btn');
+          fingerBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (btn.getAttribute('data-counted') === '1') return;
+              counted += 1;
+              btn.setAttribute('data-counted', '1');
+              var fillEl = btn.querySelector('.finger-fill');
+              if (fillEl) fillEl.setAttribute('fill', '#7ED957');
+              var badge = btn.querySelector('.finger-badge');
+              var badgeText = btn.querySelector('.finger-badge-text');
+              if (badgeText) badgeText.textContent = String(counted);
+              if (badge) badge.classList.remove('hidden');
+              var msg = counted < targetFingers
+                ? counted + '！继续点下一根手指吧！'
+                : '一共 ' + targetFingers + ' 根手指！在下面点出数字 ' + targetFingers + ' 吧！';
+              if (guideEl) guideEl.textContent = '“' + msg + '”';
+              speakQiqi(msg);
+            });
+          });
+        }
+
+        if (choiceGrid) {
+          var choices = buildChoices(targetFingers);
+          var cHtml = '';
+          choices.forEach(function (num) {
+            cHtml += '<button type="button" data-total="' + num + '" class="total-btn min-h-touch-target py-gutter-lg rounded-xl bg-surface-container-lowest text-on-surface border-4 border-outline shadow-md hover:bg-secondary-container active:translate-y-1 transition-transform duration-press-bounce cursor-pointer flex items-center justify-center">' +
+              '<span class="font-display text-display-lg" data-design-text-token="display-lg">' + num + '</span></button>';
+          });
+          choiceGrid.innerHTML = cHtml;
+
+          var totalBtns = choiceGrid.querySelectorAll('.total-btn');
+          totalBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var val = Number(btn.getAttribute('data-total'));
+              totalBtns.forEach(function (b) {
+                b.classList.remove('bg-tertiary', 'text-on-tertiary', 'bg-warning', 'text-on-warning');
+                b.classList.add('bg-surface-container-lowest', 'text-on-surface');
+              });
+              if (val === targetFingers) {
+                btn.classList.remove('bg-surface-container-lowest', 'text-on-surface');
+                btn.classList.add('bg-tertiary', 'text-on-tertiary', 'animate-pop');
+                var winMsg = '太棒了！就是 ' + targetFingers + ' 根手指！你真聪明！';
+                if (guideEl) guideEl.textContent = '“' + winMsg + '”';
+                speakQiqi(winMsg);
+                if (nextWrap) nextWrap.hidden = false;
+              } else {
+                btn.classList.remove('bg-surface-container-lowest', 'text-on-surface');
+                btn.classList.add('bg-warning', 'text-on-warning');
+                var tryMsg = '再数一数竖起来的手指有几根哦！';
+                if (guideEl) guideEl.textContent = '“' + tryMsg + '”';
+                speakQiqi(tryMsg);
+              }
+            });
+          });
+        }
+      }
+
+      if (mascotBtn && guideEl) {
+        mascotBtn.addEventListener('click', function () {
+          var msg = praises[praiseIdx % praises.length];
+          praiseIdx += 1;
+          guideEl.textContent = '“' + msg + '”';
+          speakQiqi(msg);
+        });
+      }
+
+      if (soundBtn && guideEl) {
+        soundBtn.addEventListener('click', function () {
+          speakQiqi(guideEl.textContent);
+        });
+      }
+
+      if (newRoundBtn) {
+        newRoundBtn.addEventListener('click', function () {
+          startRound(true);
+        });
+      }
+
+      if (playAgainBtn) {
+        playAgainBtn.addEventListener('click', function () {
+          startRound(true);
+        });
+      }
+
+      renderShowcase();
+      startRound(false);
+    })();
+  </script>
+
+
+</body></html>

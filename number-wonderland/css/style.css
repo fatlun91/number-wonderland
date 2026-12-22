@@ -347,6 +347,19 @@ img, svg { display: block; }
 .choice.correct { background: var(--tertiary); color: var(--on-tertiary); }
 .choice.wrong { background: var(--warning); color: var(--on-warning); }
 
+/* 数手指玩法 */
+.finger-btn { cursor: pointer; }
+.finger-btn:active { opacity: .85; }
+.showcase-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--g-sm); width: 100%; }
+.demo-hand {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--g-xs);
+  background: var(--surface-container); border: 2px solid var(--outline-variant); border-radius: var(--r-lg);
+  padding: var(--g-sm); cursor: pointer;
+  transition: transform var(--ease-bounce) 120ms, border-color .15s, background .15s;
+}
+.demo-hand:active { transform: scale(.95); }
+.demo-hand:hover { border-color: var(--outline); background: var(--secondary-container); }
+
 .hero-number {
   width: 224px; height: 224px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
@@ -432,9 +445,9 @@ img, svg { display: block; }
   cursor: pointer;
   transition: background .15s;
 }
-.sort-slot .slot-num { font-family: var(--font-display); font-size: 52px; line-height: 1; font-weight: 800; color: var(--on-surface-variant); -webkit-text-stroke: 2px var(--outline-variant); paint-order: stroke fill; }
-.sort-slot .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 84px; }
-.sort-slot .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--primary); border: 2px solid var(--outline); }
+.sort-slot .slot-num { font-family: var(--font-display); font-size: 38px; line-height: 1; font-weight: 800; color: var(--on-surface-variant); -webkit-text-stroke: 2px var(--outline-variant); paint-order: stroke fill; }
+.sort-slot .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 120px; }
+.sort-slot .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--primary); border: 2px solid var(--outline); }
 .sort-slot.filled { background: var(--tertiary); border-style: solid; }
 .sort-slot.filled .slot-num { color: var(--on-tertiary); -webkit-text-stroke: 2px var(--outline); }
 .sort-slot.wrong { background: var(--warning); }
