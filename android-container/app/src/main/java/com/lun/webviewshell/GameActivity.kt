@@ -1,7 +1,10 @@
 package com.lun.webviewshell
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.view.View
 import android.view.WindowManager
 import android.webkit.WebResourceRequest
@@ -34,6 +37,7 @@ class GameActivity : AppCompatActivity() {
     private lateinit var progress: ProgressBar
 
     private var lastBackPress = 0L
+    private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,6 +47,12 @@ class GameActivity : AppCompatActivity() {
         progress = findViewById(R.id.progress)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        // 防止黑屏/锁屏：即使已锁屏也显示游戏并点亮屏幕（Android 8.1+）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
 
         // 用虚拟 https 域名提供 assets，保证 localStorage 等 Web 能力正常
         val assetLoader = WebViewAssetLoader.Builder()
@@ -101,6 +111,41 @@ class GameActivity : AppCompatActivity() {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.hide(WindowInsetsCompat.Type.systemBars())
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    override fun onResume() {
+        super.onResume()
+        acquireWakeLock()
+    }
+
+    override fun onPause() {
+        releaseWakeLock()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        releaseWakeLock()
+        super.onDestroy()
+    }
+
+    private fun acquireWakeLock() {
+        if (wakeLock?.isHeld == true) return
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        @Suppress("DEPRECATION")
+        wakeLock = pm.newWakeLock(
+            PowerManager.SCREEN_BRIGHT_WAKE_LOCK
+                or PowerManager.ACQUIRE_CAUSES_WAKEUP
+                or PowerManager.ON_AFTER_RELEASE,
+            "kids_game:keep_on"
+        )
+        wakeLock?.acquire()
+    }
+
+    private fun releaseWakeLock() {
+        if (wakeLock?.isHeld == true) {
+            wakeLock?.release()
+        }
+        wakeLock = null
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
