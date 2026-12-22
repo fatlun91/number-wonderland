@@ -59,11 +59,8 @@
   /* 首次进入语音欢迎（浏览器允许即自动播，受限时点奇奇可再听） */
   setTimeout(function () { speak(greetings[0], false); }, 500);
 
-  /* 引导手指：指向「进入数字乐园」 */
-  var hintDone = false;
-  document.addEventListener('pointerdown', function () { hintDone = true; NW.guide.clear(); }, { once: true });
+  /* 引导手指：指向「进入数字乐园」（常驻，不消失） */
   setTimeout(function () {
-    if (hintDone) return;
     var btn = document.getElementById('enterBtn');
     if (btn) NW.guide.pointAt(btn, '点这里');
   }, 1100);

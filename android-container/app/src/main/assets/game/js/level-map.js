@@ -114,11 +114,8 @@
     }
   }, 400);
 
-  /* 引导手指：指向当前关卡小岛 */
-  var hintDone = false;
-  document.addEventListener('pointerdown', function () { hintDone = true; NW.guide.clear(); }, { once: true });
+  /* 引导手指：指向当前关卡小岛（常驻，不消失） */
   setTimeout(function () {
-    if (hintDone) return;
     var island = document.querySelector('.island.current') || document.querySelector('.island.done');
     if (island) NW.guide.pointAt(island, '点这里');
   }, 900);
