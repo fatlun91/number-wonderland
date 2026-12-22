@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>关卡地图 · 数字小乐园</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <div class="page fade-in">
+        <!-- 顶部栏 -->
+        <header class="topbar">
+          <div class="cluster">
+            <a href="index.html" class="btn btn-icon" aria-label="返回首页">
+              <span style="font-size:32px;" id="homeIcon"></span>
+            </a>
+            <h1 class="t-headline-lg">数字小岛地图</h1>
+          </div>
+          <div class="cluster">
+            <a href="activity.html?sort=5" class="btn btn-secondary btn-md">
+              <span class="icon" style="font-size:20px;" id="sortIcon"></span>
+              <span class="t-label-lg">排一排复习</span>
+            </a>
+            <span class="pill green t-label-lg">
+              <span class="icon" style="font-size:20px;" id="flagIcon"></span>
+              <span id="progressPill">已学 0 / 10</span>
+            </span>
+            <button id="soundBtn" class="btn btn-icon" type="button" aria-label="声音开关">
+              <span id="soundIcon" style="font-size:32px;"></span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 顶部奇奇提示条 -->
+        <div id="qiqiTip" class="qiqi-tip"></div>
+
+        <!-- 岛屿网格 -->
+        <main class="page-main">
+          <div id="islandGrid" class="island-grid"></div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div id="landscape" hidden>
+    <span class="spin">🔄</span>
+    <p class="t-headline-md">请把平板横过来玩哦</p>
+  </div>
+
+  <script src="js/courses.js"></script>
+  <script src="js/recordings.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/level-map.js"></script>
+</body>
+</html>

@@ -10,24 +10,17 @@
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.NWShell">
 
-        <!-- 第一步：输入局域网链接 -->
+        <!-- 启动即进入打包好的游戏 -->
         <activity
-            android:name=".LinkActivity"
+            android:name=".GameActivity"
             android:exported="true"
-            android:screenOrientation="sensor"
-            android:windowSoftInputMode="adjustResize">
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- 第二步：全屏 WebView 加载游戏 -->
-        <activity
-            android:name=".GameActivity"
-            android:exported="false"
-            android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" />
     </application>
 
 </manifest>

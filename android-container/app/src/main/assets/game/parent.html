@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>家长中心 · 数字小乐园</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <div class="page fade-in">
+        <header class="topbar">
+          <div class="cluster">
+            <a href="index.html" class="btn btn-icon" aria-label="返回首页">
+              <span style="font-size:32px;" id="homeIcon"></span>
+            </a>
+            <h1 class="t-headline-lg">家长中心</h1>
+          </div>
+          <div class="cluster">
+            <span class="pill yellow t-label-sm"><span class="icon" style="font-size:18px;" id="shieldIcon"></span>仅家长可进入</span>
+          </div>
+        </header>
+
+        <main id="root" class="page-main" style="justify-content:flex-start; overflow:auto;"></main>
+      </div>
+    </div>
+  </div>
+
+  <div id="landscape" hidden>
+    <span class="spin">🔄</span>
+    <p class="t-headline-md">请把平板横过来使用</p>
+  </div>
+
+  <script src="js/courses.js"></script>
+  <script src="js/recordings.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/parent.js"></script>
+</body>
+</html>

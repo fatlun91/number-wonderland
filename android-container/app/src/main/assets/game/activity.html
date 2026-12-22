@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>数字小乐园 · 玩法</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <div class="page fade-in">
+        <!-- 顶部栏 -->
+        <header class="topbar">
+          <div class="cluster">
+            <a href="level-map.html" class="btn btn-icon" aria-label="返回关卡地图">
+              <span style="font-size:32px;" id="backIcon"></span>
+            </a>
+          </div>
+          <div id="stepsWrap"></div>
+          <button id="soundBtn" class="btn btn-icon" type="button" aria-label="重听语音">
+            <span id="soundIcon" style="font-size:32px;"></span>
+          </button>
+        </header>
+
+        <!-- 顶部奇奇提示条 -->
+        <div id="qiqiTip" class="qiqi-tip"></div>
+
+        <!-- 玩法舞台 -->
+        <main id="root" class="page-main"></main>
+      </div>
+    </div>
+  </div>
+
+  <div id="landscape" hidden>
+    <span class="spin">🔄</span>
+    <p class="t-headline-md">请把平板横过来玩哦</p>
+  </div>
+
+  <script src="js/courses.js"></script>
+  <script src="js/recordings.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/activity.js"></script>
+</body>
+</html>
