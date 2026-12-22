@@ -15,5 +15,13 @@
 
 ## 快速开始
 
-- 打开 `number-wonderland/index.html` 即可玩。
+- **局域网一键部署**（推荐，给安卓容器/手机用）：
+
+  ```bash
+  ./start.sh            # 或双击 start.command；默认端口 8000，可用 ./start.sh 9000 改端口
+  ```
+
+  启动后会打印要填进安卓容器的地址，例如 `http://10.25.5.253:8000/index.html`。
+
+- 本机直接玩：打开 `number-wonderland/index.html` 即可。
 - 幼儿端语音：`number-wonderland/audio/` 内已放好由 easyVoice 生成的本地 mp3，离线可播；重新生成见 `easyVoice/README.local.md`。
